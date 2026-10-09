@@ -1,0 +1,181 @@
+group	motif_id
+Adap_comp_sub	YxxL
+Agenet; KH_9; Tudor_FRX1	LPx[FW]
+ALIX_LYPXL_bnd	YPxL
+Alpha_adaptinC2	[FW]xx[FWY]
+Alpha_adaptinC2; B2-adapt-app_C	[FW]AxF
+Ank	QP
+Ank	[LMP]xLPx[FIL]
+Ank	RxxxxG
+Arm	KR
+ATG8	Wxx[LV]
+ATG8	[FW]xx[LV]
+ATG8	[FWY]xx[ILV]
+ATG8	[FHWY]xx[ILV]
+ATG8	Wxx[ILV]
+BTB	PPxPxxxxPxPP
+CAP_GLY	KxxxxxD
+Clathrin_propel; Clathrin-link	LIx[FW]
+EF-hand	Wxx[LV]
+EH	NPF
+FERM_M; FERM_N; FERM_C	Yx[FILMV]
+FERM_M; FERM_N; FERM_C	YxF
+FERM_M; FERM_N; FERM_C	Yx[LV]
+FKBP_C	GP[LWY]
+FKBP_C	PDRPAGxGVY
+Focal_AT	ExDxLMASL
+GYF	PPG
+HATPase_c	[LP]LN
+HATPase_c	LLN
+HATPase_c; BCDHK_Adom3	VxIxxDxxLHxPMY
+Hormone_recep	LxxxL
+Hormone_recep	LxxLL
+Hormone_recep	PxLxxxL
+Hormone_recep	PLLxCLL
+Hormone_recep	PxxLxxLL
+IBN_N; HEAT_EZ	[FY]xF
+IF4E	YxRxxL
+IRS	Wxx[ILV]
+IRS	Wxx[NS]xx[HY]
+Kelch_1; Kelch_KLHDC2_KLHL20_DRC7	TGE
+Knl1_RWD_C	[WY]P
+MATH	V[ST]S[ST]
+MATH	[AP][GS]xS
+Med15_N	[IL]xx[AILMVY][IL]
+Metallophos	PL
+Metallophos; STPPase_N	VxF
+Mlh1_C	SxY[FW]
+MLLE	[NS]xNAxEF
+Motile_Sperm	FxPF
+Motile_Sperm	FxD
+Motile_Sperm	EFxDAxE
+Motile_Sperm	EFxDA
+NTF2	FG
+Nucleoporin2	LxxxxxF
+OSR1_C	RFx[IV]
+PCNA_N; PCNA_C	Qxx[IL]xxFF
+PDZ	W[IV]
+PDZ	WLG
+PDZ	ETTF
+PDZ	TxF
+PDZ	[ST]xLx[ST]
+PDZ	GSSVD
+PDZ	[NS]VD
+PDZ	RxMxVD
+PDZ	SSVD
+PDZ	[IV]PVT
+PDZ	[DES]xxTxF
+PDZ	STxF
+PDZ	SSVDxV
+PDZ	RETPxLD
+PDZ	T[AS]F
+PDZ	[ST]xVD
+PDZ	[ST]xLD
+PDZ	TY[IL]
+PDZ	ExxTSF
+PDZ	Wxx[ST]xLD
+PDZ	TSF
+Pex14_N	[FLM]xxx[HW]
+PF12180	PPxxxYxxP
+PHD; SET; FYRN; FYRC; zf-HC5HC2H; zf-HC5HC2H_2	Wxx[FY]
+Pkinase	LDL
+Pkinase	[ILV]W
+Pkinase	[FW][FY]xD
+Pkinase	VxxWL
+Pkinase	WL
+Pkinase	RPx[ST]L
+Pkinase	RPxxLxL
+Pkinase	LLxxxxxxExxV
+Pkinase	[DE]L
+Pro_isomerase	[FY]GP
+Pro_isomerase	GP
+PUL	FxxF
+PX; RA	D[IL]F
+Rad60-SLD	EVxDLT
+Ran_BP1	AxxxxLP
+RIIa	AxxLVxNAI
+RPA_C	TFSEELAxLYHH
+RRM	[RK]WD
+RRM	[FW]D
+RRM	DLRxxL
+RRM	SRWD
+RRM	RWD
+RRM	YSPxLxxAL
+RRM	[ILV]xW
+RRM	LLxxP
+SH2	Y[DE]NV
+SH2; PK_Tyr_Ser-Thr	SSxxxxxSS
+SH2; SH3_1	PxxPxR
+SH3	LPxxPxxP
+SH3	PPxFxPPxP
+SH3	PxKP
+SH3	PxxxxKP
+SH3	PxLPxR
+SH3	PxxxLP
+SH3	PxxxPPxxP
+SH3	PxxPxR
+SH3	PPxxxPPPP
+SH3	Px[LV]Px[RK]
+SH3	PxLPx[RK]
+SH3	PxxDY
+SH3	LxxPPPPP
+SH3	PxxPPPP
+SH3	RxLPxxP
+SH3	PxxxRxxK
+SH3	PxxPPR
+SH3	HxxxN[ST]L
+SH3	LPxxP
+SH3	PLPPxP
+SH3	RxLP
+SH3	PxxxxR
+SH3	PPPPPP
+SH3	SxxxxxxxxxxS
+SH3	PxxPxxxxx[FHY]
+SH3	DRxxK
+SH3	RxxxxxP
+SH3	PxxxPR
+SH3	PPPPxxxxPxP
+SH3	PxLPxK
+SH3	PxLPxxxP
+SH3	PxVPxR
+SH3	PPxxxPPPxP
+SH3	RxxPxxP
+SH3	KPxR
+SH3	PxPxxR
+SH3	PxxxPKP
+SH3	PPxPPR
+SH3	YxCxxC
+SH3	PPRPxxP
+SNX17_FERM_C; SNX17-31_F2_FERM; SNX17-27-31_F1_FERM	NPx[FY]
+Suf	ExxLY
+SWIB	FxxxWxxL
+TRF	YxLxP
+ubiquitin	DxxxAIxLSL
+UEV	[AP][ST]AP
+USP8_dimer	L[QE][RQE]
+VHS	DxxL[IL]
+VHS	Dxx[LM]L
+WD40	Wxx[IV]
+WD40; CAF1C_H4-bd	F[NS]F
+WD40; DUF1899; WD40_4	LxxxSxSxxQ
+WH1	[FY]PPPP
+WH1	[FW]PxxP
+WH1	PPPxxFxN
+WH1	PPPxxF
+WH1	PPxxF
+WH1	[FW]PxP[LP]
+WW	PPPPPP
+WW	PPPPP
+WW	[LP]PxY
+WW	PPPPY
+WW	PPxY
+WW	PxYE
+WW	PPLP
+WW	PPPxY
+WW	PPEP
+WW	PPPPxP
+WW	PPxYExV
+WW	LPxY
+zf-MYND	PPL[LV]P
+zf-MYND	MPxL
+zf-UBP	ER

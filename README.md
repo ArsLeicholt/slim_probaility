@@ -1,0 +1,127 @@
+# Motif enrichment in de novo microproteins
+
+Code for the computational motif analysis (Figure 4d and SI Text) of Menart *et al.* (2026).
+
+The analysis asks whether the short linear motifs (SLiMs) of a motif collection occur in a set of
+protein sequences more often than expected from the sequences themselves. It
+
+- counts the occurrences of every regular expression (overlapping matches counted),
+- computes the expected number of occurrences exactly under null models fitted to each sequence set
+  (first-order Markov model, the primary model; composition-only model; position-specific variants),
+- reports fold enrichment (observed / expected), a one-sided Poisson p value and a Benjamini–Hochberg q value,
+- combines all regular expressions of a domain type into one pattern (a site counts once if any of them
+  starts there) and tests these domain-type sites in the same way.
+
+## Repository layout
+
+```
+scripts/
+  prepare_motif_set.py          bait table (xlsx) -> motif file, domain-type groups, annotation tables
+  motif_enrichment.py           main analysis
+  make_results_table.py         results workbook (xlsx) and CSV tables
+  plot_domain_enrichment.py     Figure 4d panel and supplementary heatmap of all domain types
+  filter_by_disorder.py         IUPred3 filter used to build the UniProt set
+validation/
+  test_null_model_calculations.py   checks against complete enumeration, simulation and direct calculation
+  compare_with_reference.py         compares two result folders value by value
+  reference_implementation/
+    motif_propability.py            earlier implementation (position-by-position dynamic programming),
+                                    used to validate motif_enrichment.py
+motifs/
+  motifs.txt                    176 unique regular expressions (>id / pattern)
+  motif_groups.tsv              domain type of every regular expression (68 domain types)
+  motif_annotation.tsv          one row per regular expression with its domain types, domains and baits
+  bait_motif_table.tsv          one row per bait domain (261) with its regular expression and domain type
+slurm/
+  run_motif_enrichment.slurm    complete run on one cluster node
+```
+
+## Requirements
+
+Python 3.9 or later with the packages in `requirements.txt`. `filter_by_disorder.py` also needs
+[IUPred3](https://iupred3.elte.hu).
+
+## Input data (not included)
+
+One FASTA file per sequence set, all in one folder. The file names define the dataset names:
+
+| file | content |
+|---|---|
+| `aubel_dn.fasta` | 3,750 human de novo sequences (Aubel *et al.*, Genome Biol. Evol. 2024) |
+| `aubel_r.fasta` | 3,750 random sequences of the same study (identical lengths, similar composition) |
+| `disprot.fasta` | 13,347 disordered regions of DisProt release 2025_06 |
+| `uniprot_IDPs_removed_low_disorder.fasta` | UniProtKB/Swiss-Prot release 2025_04 without DisProt entries (573,403 sequences), filtered with `filter_by_disorder.py` (510,643 sequences) |
+
+```bash
+python3 scripts/filter_by_disorder.py uniprot_IDPs_removed.fasta \
+    uniprot_IDPs_removed_low_disorder.fasta --iupred3_dir <IUPred3 folder>
+```
+
+Motif patterns use uppercase amino-acid letters, `.` for any residue and `[ABC]` for one of the listed
+residues. `prepare_motif_set.py` builds the files in `motifs/` from a table with the columns `bait`,
+`domain`, `pfam_accession` and `motif_regex`:
+
+```bash
+python3 scripts/prepare_motif_set.py --table baits.xlsx --outdir motifs
+```
+
+## Running the analysis
+
+```bash
+python3 scripts/motif_enrichment.py --fasta_directory fasta --motifs motifs/motifs.txt \
+    --groups motifs/motif_groups.tsv --cache_directory cache --output_directory results --cores 80
+python3 scripts/make_results_table.py --results_dir results --annotation motifs/motif_annotation.tsv \
+    --baits motifs/bait_motif_table.tsv --out results/motif_enrichment_results.xlsx --csv_dir results/csv
+python3 scripts/plot_domain_enrichment.py --results_dir results --baits motifs/bait_motif_table.tsv \
+    --outdir figures
+```
+
+The amino-acid and dipeptide counts of every FASTA file (global and per position bin) and the encoded
+sequences are computed once and stored in the cache folder; later runs with other motifs reuse them.
+All four sequence sets with the 176 regular expressions take about 3 min on 80 cores and less than
+10 GB of memory (UniProt set: 182 million residues).
+
+`slurm/run_motif_enrichment.slurm` runs the tests and all three steps on one cluster node.
+
+## Output
+
+For every `<dataset>.fasta`:
+
+- `<dataset>_motif_probabilities.csv`: one row per regular expression with the observed occurrences, the
+  number of sequences with an occurrence, and the expected occurrences, fold enrichment, p and q value
+  under four null models (global first-order Markov, global composition (IID), position-specific IID and
+  position-specific Markov with five relative position bins); the expected number of sequences with an
+  occurrence; a chi-square test for positional bias.
+- `<dataset>_group_enrichment.csv`: one row per domain type, for the union of its regular expressions,
+  under the global Markov and composition models.
+- `<dataset>_motif_positional_details.csv`: observed and expected occurrences per position bin.
+- `<dataset>_positional_aa_frequencies.csv`: amino-acid frequencies per position bin.
+- `<dataset>_k1.csv`, `<dataset>_k2.csv`: amino-acid and dipeptide counts.
+
+`make_results_table.py` adds the comparison of de novo and random sequences (number of sequences
+containing a motif, Fisher's exact test) and paired Wilcoxon signed-rank tests between the sequence sets.
+
+## Validation
+
+```bash
+python3 validation/test_null_model_calculations.py
+```
+
+compares the expected counts, the probabilities of at least one occurrence and the domain-type
+expectations with complete enumeration of all sequences of up to five residues, with simulated sequences,
+and with a direct position-by-position calculation of the position-specific models.
+
+`validation/reference_implementation/motif_propability.py` evaluates the same null models position by
+position. Its results agree with `motif_enrichment.py` (identical observed counts; expected counts within a
+relative difference of 2e-10). It is much slower, so run it on a folder with the de novo, random and DisProt
+files only (the UniProt set would take days). Its positional-bias test distributes the expected total by
+residues per bin rather than by possible start positions, so exclude those columns when comparing:
+
+```bash
+python3 validation/reference_implementation/motif_propability.py --fasta_directory fasta_small \
+    --distribution_directory reference --motif_directory motifs --max_k 3 --cores 80
+python3 validation/compare_with_reference.py --new_dir results --ref_dir reference \
+    --datasets aubel_dn aubel_r disprot --out comparison.csv \
+    --exclude bin_1_expected bin_2_expected bin_3_expected bin_4_expected bin_5_expected \
+              chi2_statistic p_value_positional positional_bias_chi2 positional_bias_pvalue
+```
