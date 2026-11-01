@@ -19,8 +19,15 @@ scripts/
   prepare_motif_set.py          bait table (xlsx) -> motif file, domain-type groups, annotation tables
   motif_enrichment.py           main analysis
   make_results_table.py         results workbook (xlsx) and CSV tables
-  plot_domain_enrichment.py     Figure 4d panel and supplementary heatmap of all domain types
+  plot_domain_enrichment.py     panel and supplementary heatmap by domain type (176 regular expressions)
   filter_by_disorder.py         IUPred3 filter used to build the UniProt set
+  prepare_clan_motif_set.py     cleaned bait table (xlsx) -> motif files, clan and motif-name groups, annotation tables
+  clan_robustness.py            independent recount, Markov-null simulation and sequence bootstrap of the clan counts
+  met_start_check.py            number of clan sites that start at residue 1
+  met_null_sensitivity.py       clan enrichment with residue 1 fixed to Met in the Markov null
+  manuscript_numbers.py         direct de novo vs random test (Fisher, Benjamini-Hochberg) and the numbers quoted in the text
+  make_clan_tables.py           results workbook (xlsx) and CSV tables of the clan analysis
+  plot_clan_enrichment.py       Figure 4d panel by clan and supplementary heatmap of all clans
 validation/
   test_null_model_calculations.py   checks against complete enumeration, simulation and direct calculation
   compare_with_reference.py         compares two result folders value by value
@@ -34,6 +41,10 @@ motifs/
   bait_motif_table.tsv          one row per bait domain (261) with its regular expression and domain type
 slurm/
   run_motif_enrichment.slurm    complete run on one cluster node
+  run_clan_update.slurm         clan analysis: tests, four enrichment runs and the robustness checks
+  run_met_check.slurm           residue-1 site counts, Wilcoxon and Fisher checks
+  run_met_null.slurm            sensitivity analysis with residue 1 fixed to Met
+input_script_tracking.csv       the input files of each script (the inputs themselves are not included)
 ```
 
 ## Requirements
@@ -82,6 +93,33 @@ All four sequence sets with the 176 regular expressions take about 3 min on 80 c
 10 GB of memory (UniProt set: 182 million residues).
 
 `slurm/run_motif_enrichment.slurm` runs the tests and all three steps on one cluster node.
+
+## Analysis by bait clan
+
+The clan analysis applies the same test to the cleaned bait table (217 baits, 34 clans, 106 consensus
+regular expressions), combining all regular expressions of a clan. It also reports results with the original
+regular expressions (152), without two-residue motifs, and for the 88 motif names. The table and the motif
+files built from it (`motifs_clan/`) are not included. The table needs the columns `bait_id`,
+`bait_accession`, `bait_gene_name`, `bait_domain`, `bait_clan`, `recognition_subclass`,
+`recognition_subclass_MoMap`, `ASHI_regex` and `subclass_consensus`. `--old_dir results` compares the shared
+regular expressions with the run above. All commands start from the repository root; `--wait` holds each step
+until its job has finished, because the next step reads its output:
+
+```bash
+python3 scripts/prepare_clan_motif_set.py --table <bait table>.xlsx --outdir motifs_clan
+sbatch --wait slurm/run_clan_update.slurm
+sbatch --wait slurm/run_met_null.slurm
+mkdir -p results_clan/csv
+cp results_clan/Met_start_null_sensitivity.csv results_clan/csv/
+python3 scripts/manuscript_numbers.py results_clan motifs_clan results_clan/csv
+python3 scripts/make_clan_tables.py --run_dir results_clan --motif_dir motifs_clan --old_dir results \
+    --out results_clan/clan_motif_enrichment_results.xlsx --csv_dir results_clan/csv
+python3 scripts/plot_clan_enrichment.py --results_dir results_clan/consensus_clan \
+    --baits motifs_clan/bait_motif_table.tsv --outdir figures_clan \
+    --no2mer_dir results_clan/consensus_clan_no2mer
+```
+
+`slurm/run_met_check.slurm` prints the residue-1 site counts behind the sensitivity analysis.
 
 ## Output
 
