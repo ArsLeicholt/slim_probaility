@@ -54,3 +54,14 @@ reference/,validation/compare_with_reference.py
 fasta_small/,validation/reference_implementation/motif_propability.py
 reference/,validation/reference_implementation/motif_propability.py
 motifs/,validation/reference_implementation/motif_propability.py
+fasta/disprot.fasta,scripts/merge_disprot_regions.py
+fasta/disprot.fasta,scripts/dedup_disprot_fasta.py
+fasta_disprot_union/,scripts/motif_enrichment.py
+fasta_disprot_union/,scripts/clan_robustness.py
+results_clan/,slurm/run_disprot_union.slurm
+results_clan/,slurm/run_disprot_dedup.slurm
+results_clan/consensus_clan/,scripts/compare_disprot_variants.py
+results_clan_disprot_union/,scripts/compare_disprot_variants.py
+results_clan_disprot_union/,scripts/make_clan_tables.py
+results_clan_disprot_union/,scripts/plot_clan_enrichment.py
+results_clan_disprot_union/consensus_clan/,scripts/manuscript_numbers.py

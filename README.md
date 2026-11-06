@@ -28,6 +28,9 @@ scripts/
   manuscript_numbers.py         direct de novo vs random test (Fisher, Benjamini-Hochberg) and the numbers quoted in the text
   make_clan_tables.py           results workbook (xlsx) and CSV tables of the clan analysis
   plot_clan_enrichment.py       Figure 4d panel by clan and supplementary heatmap of all clans
+  merge_disprot_regions.py      DisProt FASTA -> regions of each DisProt entry merged, every annotated residue once
+  dedup_disprot_fasta.py        DisProt FASTA -> identical sequences removed (variant used for comparison)
+  compare_disprot_variants.py   DisProt results of the clan analysis for several versions of the DisProt set
 validation/
   test_null_model_calculations.py   checks against complete enumeration, simulation and direct calculation
   compare_with_reference.py         compares two result folders value by value
@@ -44,6 +47,8 @@ slurm/
   run_clan_update.slurm         clan analysis: tests, four enrichment runs and the robustness checks
   run_met_check.slurm           residue-1 site counts, Wilcoxon and Fisher checks
   run_met_null.slurm            sensitivity analysis with residue 1 fixed to Met
+  run_disprot_union.slurm       clan analysis with the merged DisProt set (other sets unchanged and compared)
+  run_disprot_dedup.slurm       clan analysis with identical DisProt sequences removed (comparison only)
 input_script_tracking.csv       the input files of each script (the inputs themselves are not included)
 ```
 
@@ -60,7 +65,7 @@ One FASTA file per sequence set, all in one folder. The file names define the da
 |---|---|
 | `aubel_dn.fasta` | 3,750 human de novo sequences (Aubel *et al.*, Genome Biol. Evol. 2024) |
 | `aubel_r.fasta` | 3,750 random sequences of the same study (identical lengths, similar composition) |
-| `disprot.fasta` | 13,347 disordered regions of DisProt release 2025_06 |
+| `disprot.fasta` | DisProt release 2025_06: 13,347 records, one per annotated disordered region and annotation term; the clan analysis uses these regions merged per protein (see below) |
 | `uniprot_IDPs_removed_low_disorder.fasta` | UniProtKB/Swiss-Prot release 2025_04 without DisProt entries (573,403 sequences), filtered with `filter_by_disorder.py` (510,643 sequences) |
 
 ```bash
@@ -120,6 +125,34 @@ python3 scripts/plot_clan_enrichment.py --results_dir results_clan/consensus_cla
 ```
 
 `slurm/run_met_check.slurm` prints the residue-1 site counts behind the sensitivity analysis.
+
+### DisProt regions merged
+
+The DisProt FASTA lists a region once per annotation term, and different regions of one protein can overlap,
+so the same residues occur several times. `scripts/merge_disprot_regions.py` places the regions of every DisProt
+entry at their positions (`pos=start-end` in the header) and joins overlapping or adjacent regions, so that every
+annotated residue occurs once; identical stretches are then kept once. This merged set is the
+DisProt set of the clan analysis. `slurm/run_disprot_union.slurm` repeats the clan analysis with it; the other
+three sets are linked unchanged and the job checks that their outputs equal `results_clan`. The variant that only
+removes identical sequences (`scripts/dedup_disprot_fasta.py`, `slurm/run_disprot_dedup.slurm`) was run for
+comparison (to include it, make its tables in the same way and add `--variant dedup ...` to the last command).
+Tables and figures are then made as above, with `results_clan_disprot_union` in place of `results_clan`. In the
+sheet `Regression_vs_20261009`, the DisProt row then differs by design, because the earlier run used the
+records as listed:
+
+```bash
+sbatch --wait slurm/run_disprot_union.slurm
+mkdir -p results_clan_disprot_union/csv
+cp results_clan/Met_start_null_sensitivity.csv results_clan_disprot_union/csv/
+python3 scripts/manuscript_numbers.py results_clan_disprot_union motifs_clan results_clan_disprot_union/csv
+python3 scripts/make_clan_tables.py --run_dir results_clan_disprot_union --motif_dir motifs_clan --old_dir results \
+    --out results_clan_disprot_union/clan_motif_enrichment_results.xlsx --csv_dir results_clan_disprot_union/csv
+python3 scripts/plot_clan_enrichment.py --results_dir results_clan_disprot_union/consensus_clan \
+    --baits motifs_clan/bait_motif_table.tsv --outdir figures_clan_disprot_union \
+    --no2mer_dir results_clan_disprot_union/consensus_clan_no2mer
+python3 scripts/compare_disprot_variants.py --variant as_listed results_clan results_clan/csv \
+    --variant merged results_clan_disprot_union results_clan_disprot_union/csv --outdir disprot_comparison
+```
 
 ## Output
 
